@@ -1,0 +1,3 @@
+[gd_scene format=3 uid="uid://v6rmwm85gj7r"]
+
+[node name="SettingsWatcher" type="SettingsWatcher" unique_id=1290254269]
