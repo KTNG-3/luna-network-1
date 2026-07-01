@@ -1,4 +1,4 @@
-use godot::{classes::{Button, ConfigFile, DirAccess, ProjectSettings, TextEdit, object::ConnectFlags}, global::Error, prelude::*};
+use godot::{classes::{ConfigFile, DirAccess, ProjectSettings, object::ConnectFlags}, global::Error, prelude::*};
 
 use crate::client::settings::Settings;
 
