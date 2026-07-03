@@ -129,10 +129,12 @@ impl INode3D for Player {
         if let Err(x) = transport.update(duration, &mut client)
         {
             kawtn_print!("transport error {:?}", x);
+            client.disconnect();
             self.disconnect();
+            self.clean();
+            return;
         }
-
-        if self.clear_up
+        else if self.clear_up
         {
             client.send_message(GameChannel::DisconnectSend as u8, Bytes::new());
         }
@@ -267,6 +269,7 @@ impl Player {
         }
     }
 
+    #[func]
     fn connect(&mut self) -> bool {
         let server_addr_str = Settings::singleton().bind().get_ip_addr().to_string();
         let server_addr = match server_addr_str.trim().to_socket_addrs() {
@@ -409,7 +412,7 @@ impl Player {
                 x
             }
             Err(x) => {
-                kawtn_print!("transport error {:?}", x);
+                kawtn_print!("new transport error {:?}", x);
                 return false;
             }
         };
@@ -438,6 +441,7 @@ impl Player {
         Settings::singleton().bind_mut().set_ip_connected(false);
     }
 
+    #[func]
     fn disconnect(&mut self) {
         if let Some(client) = self.client_x.take()
         {   
