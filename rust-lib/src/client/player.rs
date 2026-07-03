@@ -22,8 +22,11 @@ use renet::{Bytes, ConnectionConfig, RenetClient};
 use renet_netcode::{ClientAuthentication, NetcodeClientTransport};
 
 use crate::{
-    client::entity::Entity, kawtn_print, shared::consts::{
-        DISCONNECT_SEND_CHANNEL, GameChannel, GameContent, PLAYER_SPEED, POS_SEND_CHANNEL, POS_UPDATE_CHANNEL, PROTOCOL_VERSION,
+    client::entity::Entity,
+    kawtn_print,
+    shared::consts::{
+        DISCONNECT_SEND_CHANNEL, GameChannel, GameContent, PLAYER_SPEED, POS_SEND_CHANNEL,
+        POS_UPDATE_CHANNEL, PROTOCOL_VERSION,
     },
 };
 
@@ -126,19 +129,15 @@ impl INode3D for Player {
         self.now = next;
 
         client.update(duration);
-        if let Err(x) = transport.update(duration, &mut client)
-        {
+        if let Err(x) = transport.update(duration, &mut client) {
             kawtn_print!("transport error {:?}", x);
             client.disconnect();
             self.disconnect();
             self.clean();
             return;
-        }
-        else if self.clear_up
-        {
+        } else if self.clear_up {
             client.send_message(GameChannel::DisconnectSend as u8, Bytes::new());
-        }
-        else if client.is_connected() {
+        } else if client.is_connected() {
             if !v.is_zero_approx() {
                 if let Some(x) = self.data_pos.get_mut(&self.client_id) {
                     let mut pos = x.get_position();
@@ -188,8 +187,7 @@ impl INode3D for Player {
             }
         }
 
-        if let Err(_x) = transport.send_packets(&mut client)
-        {
+        if let Err(_x) = transport.send_packets(&mut client) {
             client.disconnect();
             self.base_mut().call_deferred("clean", &[]);
         }
@@ -306,7 +304,7 @@ impl Player {
             .send_with_timer(Signal::ConnectTimeout, Duration::from_secs(10));
 
         let (tx, rx) = mpsc::channel::<PreContent>();
-        
+
         let client_id_clone = self.client_id.clone();
         listener.for_each(move |event| match event {
             NodeEvent::Network(net_event) => match net_event {
@@ -314,7 +312,7 @@ impl Player {
                     if ok {
                         is_connected.store(true, Ordering::Release);
                         kawtn_print!("client connected!");
-                        
+
                         let trust_pid_package = to_allocvec(&client_id_clone).unwrap();
                         handler.network().send(endpoint, &trust_pid_package);
                     } else {
@@ -396,9 +394,8 @@ impl Player {
             SocketAddr::V6(_) => SocketAddr::new(IpAddr::V6(Ipv6Addr::UNSPECIFIED), 0),
         };
         let socket: UdpSocket = UdpSocket::bind(bind_addr).unwrap();
-        let current_time = SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .unwrap();
+        self.now = SystemTime::now();
+        let current_time = self.now.duration_since(SystemTime::UNIX_EPOCH).unwrap();
         let authentication = ClientAuthentication::Unsecure {
             protocol_id: PROTOCOL_VERSION,
             client_id,
@@ -406,11 +403,8 @@ impl Player {
             user_data: None,
         };
 
-        let t = match NetcodeClientTransport::new(current_time, authentication, socket)
-        {
-            Ok(x) => {
-                x
-            }
+        let t = match NetcodeClientTransport::new(current_time, authentication, socket) {
+            Ok(x) => x,
             Err(x) => {
                 kawtn_print!("new transport error {:?}", x);
                 return false;
@@ -426,9 +420,10 @@ impl Player {
     }
 
     #[func]
-    fn clean(&mut self)
-    {
-        if !self.clear_up { return; };
+    fn clean(&mut self) {
+        if !self.clear_up {
+            return;
+        };
 
         kawtn_print!("disconnect!");
         self.client_x.take();
@@ -443,8 +438,7 @@ impl Player {
 
     #[func]
     fn disconnect(&mut self) {
-        if let Some(client) = self.client_x.take()
-        {   
+        if let Some(client) = self.client_x.take() {
             self.clear_up = true;
             self.client_x = Some(client);
         }

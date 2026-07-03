@@ -12,8 +12,7 @@ pub fn read_logger_name() -> String {
     data.clone()
 }
 
-pub fn set_logger_name(name: &str)
-{
+pub fn set_logger_name(name: &str) {
     let mutex_ref = get_logger_name();
     let mut data = mutex_ref.lock().unwrap();
     data.push_str(name);

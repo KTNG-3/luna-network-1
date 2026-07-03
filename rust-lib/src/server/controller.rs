@@ -88,9 +88,7 @@ impl INode2D for Controller {
                     if let Some(x) = self.data_pos.get(&client_id) {
                         kawtn_print!("renet rejoin {}", client_id);
                         self_data.pos = x.get_position();
-                    }
-                    else
-                    {
+                    } else {
                         let node: Gd<Entity> = Gd::from_init_fn(|base| Entity::init(base));
                         self.base_mut()
                             .call_deferred("add_child", &[node.to_variant()]);
@@ -137,7 +135,8 @@ impl INode2D for Controller {
                 );
             }
 
-            while let Some(_message) = server.receive_message(client_id, GameChannel::DisconnectSend as u8)
+            while let Some(_message) =
+                server.receive_message(client_id, GameChannel::DisconnectSend as u8)
             {
                 server.disconnect(client_id);
             }
@@ -199,10 +198,9 @@ impl Controller {
             SocketAddr::V6(_) => SocketAddr::new(IpAddr::V6(Ipv6Addr::UNSPECIFIED), PORT),
         };
         let socket = UdpSocket::bind(bind_addr).unwrap();
+        self.now = SystemTime::now();
         let server_config = ServerConfig {
-            current_time: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap(),
+            current_time: self.now.duration_since(SystemTime::UNIX_EPOCH).unwrap(),
             max_clients: 10,
             protocol_id: PROTOCOL_VERSION,
             public_addresses: vec![pub_addr],
@@ -247,9 +245,7 @@ impl Controller {
                         pid = PLAYER_COUNTER.load(Ordering::Acquire);
                         knowned.insert(pid);
                         kawtn_print!("assign new pid {:?}", pid);
-                    }
-                    else
-                    {
+                    } else {
                         kawtn_print!("rejoin with pid {:?}", pid);
                     }
 

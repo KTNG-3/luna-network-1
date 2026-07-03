@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use godot::{prelude::*};
 use crate::kawtn_print;
+use godot::prelude::*;
 
 #[derive(GodotClass, Debug)]
 #[class(singleton)]
@@ -22,7 +22,7 @@ impl IObject for Settings {
         Self {
             base,
             ip_addr: GString::new(),
-            ip_connected: AtomicBool::new(false)
+            ip_connected: AtomicBool::new(false),
         }
     }
 }

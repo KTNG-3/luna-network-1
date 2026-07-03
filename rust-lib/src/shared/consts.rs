@@ -20,13 +20,11 @@ pub struct GameContent {
 }
 
 impl GameContent {
-    pub fn to_renet_bytes(&self) -> Bytes
-    {
+    pub fn to_renet_bytes(&self) -> Bytes {
         to_allocvec(&self).unwrap().into()
     }
 
-    pub fn from_renet_bytes(b: &Bytes) -> Self
-    {
+    pub fn from_renet_bytes(b: &Bytes) -> Self {
         from_bytes(&b).unwrap()
     }
 }
@@ -55,8 +53,8 @@ pub const DISCONNECT_SEND_CHANNEL: ChannelConfig = ChannelConfig {
     channel_id: GameChannel::DisconnectSend as u8,
     max_memory_usage_bytes: 5 * 1024 * 1024,
     send_type: SendType::ReliableOrdered {
-        resend_time: Duration::from_secs(1)
-    }
+        resend_time: Duration::from_secs(1),
+    },
 };
 
 pub const PROTOCOL_VERSION: u64 = 0;
