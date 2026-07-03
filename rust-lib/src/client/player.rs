@@ -126,7 +126,11 @@ impl INode3D for Player {
         self.now = next;
 
         client.update(duration);
-        transport.update(duration, &mut client).unwrap();
+        if let Err(x) = transport.update(duration, &mut client)
+        {
+            kawtn_print!("transport error {:?}", x);
+            self.disconnect();
+        }
 
         if self.clear_up
         {
