@@ -1,4 +1,8 @@
-use godot::{classes::{ConfigFile, DirAccess, ProjectSettings, object::ConnectFlags}, global::Error, prelude::*};
+use godot::{
+    classes::{ConfigFile, DirAccess, ProjectSettings, object::ConnectFlags},
+    global::Error,
+    prelude::*,
+};
 
 use crate::client::settings::Settings;
 
@@ -96,29 +100,31 @@ impl SettingsWatcher {
         Settings::singleton().bind_mut().set_ip_addr(v);
     }
 
-    fn load_file(&mut self)
-    {
+    fn load_file(&mut self) {
         if let Error::OK = self.file.load(SAVE_PATH) {
             let a = self.file.get_value("data", "ip_str").to();
             self.set_ip_str(a);
-            
+
             let b = self.file.get_value("data", "connected").to();
             self.set_connected(b);
 
             godot_print_rich!("load config file: {:?}", self);
-        }
-        else {
+        } else {
             DirAccess::remove_absolute(SAVE_PATH);
             self.save_file();
         }
     }
 
-    fn save_file(&mut self)
-    {
-        godot_print_rich!("save config file: {:?}", ProjectSettings::singleton().globalize_path(SAVE_PATH));
+    fn save_file(&mut self) {
+        godot_print_rich!(
+            "save config file: {:?}",
+            ProjectSettings::singleton().globalize_path(SAVE_PATH)
+        );
 
-        self.file.set_value("data", "ip_str", &self.ip_str.to_variant());
-        self.file.set_value("data", "connected", &self.connected.to_variant());
+        self.file
+            .set_value("data", "ip_str", &self.ip_str.to_variant());
+        self.file
+            .set_value("data", "connected", &self.connected.to_variant());
         self.file.save(SAVE_PATH);
     }
 }

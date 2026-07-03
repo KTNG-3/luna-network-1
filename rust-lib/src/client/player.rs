@@ -72,9 +72,9 @@ impl Player {
                     value
                 );
 
-                if self.text.get_text() != value.to_string().to_gstring()
-                {
-                    self.text.set_text(&Settings::singleton().bind().get_ip_addr());
+                if self.text.get_text() != value.to_string().to_gstring() {
+                    self.text
+                        .set_text(&Settings::singleton().bind().get_ip_addr());
                 }
 
                 let ip_read: String = value.to();
