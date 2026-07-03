@@ -1,4 +1,7 @@
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use godot::{prelude::*};
+use crate::kawtn_print;
 
 #[derive(GodotClass, Debug)]
 #[class(singleton)]
@@ -8,19 +11,18 @@ pub struct Settings {
     #[var(get = get_ip_addr, set = set_ip_addr)]
     ip_addr: GString,
 
-    #[var(get = get_ip_connected, set = set_ip_connected)]
-    ip_connected: bool,
+    ip_connected: AtomicBool,
 }
 
 #[godot_api]
 impl IObject for Settings {
     fn init(base: Base<Object>) -> Self {
-        godot_print_rich!("settings load");
+        kawtn_print!("player settings load");
 
         Self {
             base,
             ip_addr: GString::new(),
-            ip_connected: false
+            ip_connected: AtomicBool::new(false)
         }
     }
 }
@@ -53,16 +55,16 @@ impl Settings {
 
     #[func]
     pub fn get_ip_connected(&self) -> bool {
-        self.ip_connected
+        self.ip_connected.load(Ordering::Acquire)
     }
 
     #[func]
     pub fn set_ip_connected(&mut self, v: bool) {
-        if self.ip_connected == v {
+        if self.get_ip_connected() == v {
             return;
         }
 
-        self.ip_connected = v;
+        self.ip_connected.store(v, Ordering::Release);
         self.emit_chaned("ip_connected", v.to_variant());
     }
 }

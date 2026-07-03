@@ -5,6 +5,7 @@ use godot::{
 };
 
 use crate::client::settings::Settings;
+use crate::kawtn_print;
 
 const SAVE_PATH: &str = "user://settings.cfg";
 
@@ -36,7 +37,7 @@ impl INode for SettingsWatcher {
     }
 
     fn ready(&mut self) {
-        godot_print_rich!("hello SettingsWatcher");
+        kawtn_print!("hello SettingsWatcher");
 
         let callback1 = self.base().callable("on_setting_changed");
         Settings::singleton().connect_flags("setting_changed", &callback1, ConnectFlags::DEFERRED);
@@ -54,7 +55,7 @@ impl SettingsWatcher {
     fn on_setting_changed(&mut self, key: GString, value: Variant) {
         match key.to_string().as_str() {
             "ip_addr" => {
-                godot_print_rich!(
+                kawtn_print!(
                     "{:?} got signal of ip_addr := {:?}",
                     self.base().get_name(),
                     value
@@ -63,7 +64,7 @@ impl SettingsWatcher {
             }
 
             "ip_connected" => {
-                godot_print_rich!(
+                kawtn_print!(
                     "{:?} got signal of ip_connected := {:?}",
                     self.base().get_name(),
                     value
@@ -108,7 +109,7 @@ impl SettingsWatcher {
             let b = self.file.get_value("data", "connected").to();
             self.set_connected(b);
 
-            godot_print_rich!("load config file: {:?}", self);
+            kawtn_print!("load config file: {:?}", self);
         } else {
             DirAccess::remove_absolute(SAVE_PATH);
             self.save_file();
@@ -116,7 +117,7 @@ impl SettingsWatcher {
     }
 
     fn save_file(&mut self) {
-        godot_print_rich!(
+        kawtn_print!(
             "save config file: {:?}",
             ProjectSettings::singleton().globalize_path(SAVE_PATH)
         );

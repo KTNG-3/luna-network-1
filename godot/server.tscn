@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://bkoknyjes2apj"]
+
+[node name="Server" type="Node2D" unique_id=495764339]
+
+[node name="Controller" type="Controller" parent="." unique_id=18502417]
+
+[node name="Control" type="Control" parent="." unique_id=738161163]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control" unique_id=197507315]
+custom_minimum_size = Vector2(10, 50)
+custom_maximum_size = Vector2(500, 500)
+layout_mode = 0
+offset_right = 50.0
+offset_bottom = 50.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(3, 3)
+
+[node name="TextEditPublic" type="TextEdit" parent="Control/VBoxContainer" unique_id=594951756]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 50)
+custom_maximum_size = Vector2(500, 100)
+layout_mode = 2
+placeholder_text = "public_addr"
+
+[node name="TextEditPort" type="TextEdit" parent="Control/VBoxContainer" unique_id=1774085053]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 50)
+custom_maximum_size = Vector2(500, 100)
+layout_mode = 2
+placeholder_text = "local_addr"
+editable = false
+
+[node name="ButtonServer" type="Button" parent="Control/VBoxContainer" unique_id=1894525058]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 20)
+custom_maximum_size = Vector2(120, 50)
+layout_mode = 2
+text = "Start"
