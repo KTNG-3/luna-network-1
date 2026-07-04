@@ -23,10 +23,8 @@ pub impl ISprite2D for Entity {
 }
 
 #[godot_api]
-impl Entity
-{
-    pub fn load(&mut self, seed: u64)
-    {
+impl Entity {
+    pub fn load(&mut self, seed: u64) {
         let mut sub1_rng = StdRng::seed_from_u64(seed * 11 % 100_003);
         let mut rng = StdRng::seed_from_u64(sub1_rng.random());
 

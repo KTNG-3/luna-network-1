@@ -47,7 +47,7 @@ impl INode2D for Controller {
             transport_x: None,
             data_pos: HashMap::new(),
             now: SystemTime::now(),
-            base_seed: rand::random_range(0..=1_000_000)
+            base_seed: rand::random_range(0..=1_000_000),
         }
     }
 
@@ -92,7 +92,8 @@ impl INode2D for Controller {
                         self_data.pos = x.get_position();
                     } else {
                         let mut node: Gd<Entity> = Gd::from_init_fn(|base| Entity::init(base));
-                        self.base_mut().call_deferred("add_child", &[node.to_variant()]);
+                        self.base_mut()
+                            .call_deferred("add_child", &[node.to_variant()]);
                         node.bind_mut().load(self.base_seed + client_id);
                         self.data_pos.insert(client_id, node);
                     }
@@ -258,7 +259,7 @@ impl Controller {
                     let data = PreContent {
                         pid,
                         join_addr: join_addr_data.clone(),
-                        base_seed: seed_clone
+                        base_seed: seed_clone,
                     };
                     let compact = to_allocvec(&data).unwrap();
 

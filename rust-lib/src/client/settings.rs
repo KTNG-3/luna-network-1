@@ -10,7 +10,6 @@ pub struct Settings {
 
     ip_addr: GString,
     ip_connected: AtomicBool,
-    pid: u64,
 }
 
 #[godot_api]
@@ -22,7 +21,6 @@ impl IObject for Settings {
             base,
             ip_addr: GString::new(),
             ip_connected: AtomicBool::new(false),
-            pid: u64::MAX
         }
     }
 }
@@ -62,14 +60,5 @@ impl Settings {
 
         self.ip_connected.store(v, Ordering::Release);
         self.emit_chaned("ip_connected", v.to_variant());
-    }
-
-    pub fn get_pid(&self) -> u64 {
-        self.pid
-    }
-
-    pub fn set_pid(&mut self, v: u64) {
-        self.pid = v;
-        self.emit_chaned("pid", v.to_string().to_gstring().to_variant());
     }
 }

@@ -66,7 +66,7 @@ impl INode3D for Player {
             now: SystemTime::now(),
             client_id: u64::MAX,
             clear_up: false,
-            base_seed: 1
+            base_seed: 1,
         }
     }
 
@@ -89,8 +89,6 @@ impl INode3D for Player {
 
         if Settings::singleton().bind().get_ip_connected() {
             self.button.set_text("Disconnect");
-
-            self.client_id = Settings::singleton().bind().get_pid();
 
             if !self.connect() {
                 self.disconnect();
@@ -178,7 +176,8 @@ impl INode3D for Player {
 
                 if !self.data_pos.contains_key(&data.pid) {
                     let mut node: Gd<Entity> = Gd::from_init_fn(|base| Entity::init(base));
-                    self.base_mut().call_deferred("add_child", &[node.to_variant()]);
+                    self.base_mut()
+                        .call_deferred("add_child", &[node.to_variant()]);
                     node.bind_mut().load(self.base_seed + data.pid);
                     self.data_pos.insert(data.pid, node);
                 }
@@ -418,7 +417,6 @@ impl Player {
         kawtn_print!("renet binding at {:?}", bind_addr);
         kawtn_print!("renet listening at {:?}", server_addr);
 
-        Settings::singleton().bind_mut().set_pid(client_id);
         Settings::singleton().bind_mut().set_ip_connected(true);
         return true;
     }
