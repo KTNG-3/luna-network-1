@@ -63,6 +63,7 @@ pub const PROTOCOL_VERSION: u64 = 0;
 pub struct PreContent {
     pub pid: u64,
     pub join_addr: String,
+    pub base_seed: u64,
 }
 
 pub const PLAYER_SPEED: f32 = 5.0;

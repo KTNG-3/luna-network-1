@@ -23,6 +23,10 @@ pub struct SettingsWatcher {
     #[export]
     #[var(get = get_connected, set = set_connected)]
     connected: bool,
+
+    #[export]
+    #[var(get = get_puid, set = set_puid)]
+    puid: GString,
 }
 
 #[godot_api]
@@ -33,6 +37,7 @@ impl INode for SettingsWatcher {
             file: OnReady::new(|| ConfigFile::new_gd()),
             ip_str: GString::new(),
             connected: false,
+            puid: u64::MAX.to_string().to_gstring(),
         }
     }
 
@@ -60,7 +65,7 @@ impl SettingsWatcher {
                     self.base().get_name(),
                     value
                 );
-                self.ip_str = value.to()
+                self.ip_str = value.to();
             }
 
             "ip_connected" => {
@@ -69,7 +74,16 @@ impl SettingsWatcher {
                     self.base().get_name(),
                     value
                 );
-                self.connected = value.to()
+                self.connected = value.to();
+            }
+
+            "pid" => {
+                kawtn_print!(
+                    "{:?} got signal of pid := {:?}",
+                    self.base().get_name(),
+                    value
+                );
+                self.puid = value.to();
             }
 
             _ => return, // function return
@@ -101,6 +115,24 @@ impl SettingsWatcher {
         Settings::singleton().bind_mut().set_ip_addr(v);
     }
 
+    #[func]
+    fn get_puid(&self) -> GString {
+        self.puid.clone()
+    }
+
+    #[func]
+    fn set_puid(&mut self, v: GString) {
+        match v.to_string().parse::<u64>() {
+            Ok(x) => {
+                Settings::singleton().bind_mut().set_pid(x);
+            }
+            Err(_x) => {
+                kawtn_print!("invalid puid: {}", v);
+            }
+        }
+        self.puid = v;
+    }
+
     fn load_file(&mut self) {
         if let Error::OK = self.file.load(SAVE_PATH) {
             let a = self.file.get_value("data", "ip_str").to();
@@ -109,7 +141,10 @@ impl SettingsWatcher {
             let b = self.file.get_value("data", "connected").to();
             self.set_connected(b);
 
-            kawtn_print!("load config file: {:?}", self);
+            let c = self.file.get_value("data", "puid").to();
+            self.set_puid(c);
+
+            kawtn_print!("load config file: {:?}", self.file);
         } else {
             DirAccess::remove_absolute(SAVE_PATH);
             self.save_file();
@@ -126,6 +161,7 @@ impl SettingsWatcher {
             .set_value("data", "ip_str", &self.ip_str.to_variant());
         self.file
             .set_value("data", "connected", &self.connected.to_variant());
+        self.file.set_value("data", "puid", &self.puid.to_variant());
         self.file.save(SAVE_PATH);
     }
 }

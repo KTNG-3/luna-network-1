@@ -8,10 +8,9 @@ use godot::prelude::*;
 pub struct Settings {
     base: Base<Object>,
 
-    #[var(get = get_ip_addr, set = set_ip_addr)]
     ip_addr: GString,
-
     ip_connected: AtomicBool,
+    pid: u64,
 }
 
 #[godot_api]
@@ -23,6 +22,7 @@ impl IObject for Settings {
             base,
             ip_addr: GString::new(),
             ip_connected: AtomicBool::new(false),
+            pid: u64::MAX
         }
     }
 }
@@ -38,12 +38,10 @@ impl Settings {
             .emit_signal("setting_changed", &[key_gstring.to_variant(), value]);
     }
 
-    #[func]
     pub fn get_ip_addr(&self) -> GString {
         self.ip_addr.clone()
     }
 
-    #[func]
     pub fn set_ip_addr(&mut self, v: GString) {
         if self.ip_addr == v {
             return;
@@ -53,12 +51,10 @@ impl Settings {
         self.emit_chaned("ip_addr", v.to_variant());
     }
 
-    #[func]
     pub fn get_ip_connected(&self) -> bool {
         self.ip_connected.load(Ordering::Acquire)
     }
 
-    #[func]
     pub fn set_ip_connected(&mut self, v: bool) {
         if self.get_ip_connected() == v {
             return;
@@ -66,5 +62,14 @@ impl Settings {
 
         self.ip_connected.store(v, Ordering::Release);
         self.emit_chaned("ip_connected", v.to_variant());
+    }
+
+    pub fn get_pid(&self) -> u64 {
+        self.pid
+    }
+
+    pub fn set_pid(&mut self, v: u64) {
+        self.pid = v;
+        self.emit_chaned("pid", v.to_string().to_gstring().to_variant());
     }
 }

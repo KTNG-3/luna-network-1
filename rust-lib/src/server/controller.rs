@@ -32,6 +32,7 @@ struct Controller {
     transport_x: Option<NetcodeServerTransport>,
     data_pos: HashMap<u64, Gd<Entity>>,
     now: SystemTime,
+    base_seed: u64,
 }
 
 #[godot_api]
@@ -46,6 +47,7 @@ impl INode2D for Controller {
             transport_x: None,
             data_pos: HashMap::new(),
             now: SystemTime::now(),
+            base_seed: rand::random_range(0..=1_000_000)
         }
     }
 
@@ -89,9 +91,9 @@ impl INode2D for Controller {
                         kawtn_print!("renet rejoin {}", client_id);
                         self_data.pos = x.get_position();
                     } else {
-                        let node: Gd<Entity> = Gd::from_init_fn(|base| Entity::init(base));
-                        self.base_mut()
-                            .call_deferred("add_child", &[node.to_variant()]);
+                        let mut node: Gd<Entity> = Gd::from_init_fn(|base| Entity::init(base));
+                        self.base_mut().call_deferred("add_child", &[node.to_variant()]);
+                        node.bind_mut().load(self.base_seed + client_id);
                         self.data_pos.insert(client_id, node);
                     }
 
@@ -230,6 +232,7 @@ impl Controller {
         kawtn_print!("menu bind to TCP port: {}", bind_addr);
 
         let mut knowned: HashSet<u64> = HashSet::new();
+        let seed_clone: u64 = self.base_seed.clone();
         std::thread::spawn(move || {
             // Read incoming network events.
             listener.for_each(move |event| match event.network() {
@@ -255,6 +258,7 @@ impl Controller {
                     let data = PreContent {
                         pid,
                         join_addr: join_addr_data.clone(),
+                        base_seed: seed_clone
                     };
                     let compact = to_allocvec(&data).unwrap();
 
