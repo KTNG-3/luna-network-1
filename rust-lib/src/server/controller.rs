@@ -103,8 +103,7 @@ impl INode2D for Controller {
                         self_data.to_renet_bytes(),
                     );
 
-                    for (other_id, other_entity) in self.data_pos.iter_mut()
-                    {
+                    for (other_id, other_entity) in self.data_pos.iter_mut() {
                         let other_data = GameContent {
                             pid: *other_id,
                             pos: other_entity.get_position(),
