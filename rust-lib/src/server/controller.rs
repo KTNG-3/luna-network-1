@@ -103,10 +103,11 @@ impl INode2D for Controller {
                         self_data.to_renet_bytes(),
                     );
 
-                    for other_id in server.clients_id() {
+                    for (other_id, other_entity) in self.data_pos.iter_mut()
+                    {
                         let other_data = GameContent {
-                            pid: other_id,
-                            pos: self.data_pos.get(&other_id).unwrap().get_position(),
+                            pid: *other_id,
+                            pos: other_entity.get_position(),
                         };
                         server.send_message(
                             client_id,
